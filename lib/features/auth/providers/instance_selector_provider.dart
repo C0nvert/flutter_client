@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:fluxer_app/core/api/dio_error_message.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
@@ -96,11 +98,25 @@ class InstanceSelector extends _$InstanceSelector {
         .read(fluxerDatabaseProvider)
         .recentInstancesDao
         .getRecentInstances();
+    if (recentInstances.isEmpty &&
+        _normalizer.isOfficialInstanceInput(instanceUrl)) {
+      _connectToFirstInstance();
+    }
     return InstanceSelectorState(
       instanceUrl: instanceUrl,
       status: InstanceDiscoveryStatus.idle,
       recentInstances: recentInstances,
       requiresDiscovery: false,
+    );
+  }
+
+  void _connectToFirstInstance() {
+    unawaited(
+      Future<void>.delayed(Duration.zero, () async {
+        if (ref.mounted) {
+          await connectToUrl(InstanceConstants.firstInstanceInputUrl);
+        }
+      }),
     );
   }
 

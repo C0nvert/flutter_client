@@ -12,6 +12,9 @@ abstract final class InstanceConstants {
   static const String defaultPremiumProductName = 'Plutonium';
   static const int maxRecentInstances = 5;
 
+  /// The server that a new installation starts with.
+  static const String firstInstanceInputUrl = 'chat.c0nvert.de';
+
   static const Set<String> officialInstanceHosts = <String>{
     'fluxer.app',
     'web.fluxer.app',

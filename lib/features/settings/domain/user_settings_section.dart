@@ -1,5 +1,6 @@
 enum UserSettingsSection {
   profile,
+  shop,
   securityLogin,
   fluxerPlutonium,
   operatorPass,

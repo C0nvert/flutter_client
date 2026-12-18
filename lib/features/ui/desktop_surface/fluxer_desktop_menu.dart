@@ -161,7 +161,8 @@ class FluxerDesktopPopoutPanel extends StatelessWidget {
         child: Material(
           color: colors.backgroundSecondary,
           surfaceTintColor: Colors.transparent,
-          clipBehavior: Clip.antiAlias,
+          // Profile cards draw their own border and frames reach past it.
+          clipBehavior: showBorder ? Clip.antiAlias : Clip.none,
           shape: RoundedRectangleBorder(
             borderRadius: radius,
             side: showBorder

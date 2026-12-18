@@ -261,6 +261,48 @@ flutter:
   # https://flutter.dev/to/asset-from-package
 
   fonts:
+    - family: FlxBangers
+      fonts:
+        - asset: assets/fonts/display_names/bangers-latin-400-normal.ttf
+    - family: FlxBangersLatinExt
+      fonts:
+        - asset: assets/fonts/display_names/bangers-latin-ext-400-normal.ttf
+    - family: FlxCinzel
+      fonts:
+        - asset: assets/fonts/display_names/cinzel-latin-700-normal.ttf
+    - family: FlxCinzelLatinExt
+      fonts:
+        - asset: assets/fonts/display_names/cinzel-latin-ext-700-normal.ttf
+    - family: FlxOrbitron
+      fonts:
+        - asset: assets/fonts/display_names/orbitron-latin-700-normal.ttf
+    - family: FlxPacificoCyrillic
+      fonts:
+        - asset: assets/fonts/display_names/pacifico-cyrillic-400-normal.ttf
+    - family: FlxPacifico
+      fonts:
+        - asset: assets/fonts/display_names/pacifico-latin-400-normal.ttf
+    - family: FlxPacificoLatinExt
+      fonts:
+        - asset: assets/fonts/display_names/pacifico-latin-ext-400-normal.ttf
+    - family: FlxPlayfairDisplayCyrillic
+      fonts:
+        - asset: assets/fonts/display_names/playfair-display-cyrillic-700-normal.ttf
+    - family: FlxPlayfairDisplay
+      fonts:
+        - asset: assets/fonts/display_names/playfair-display-latin-700-normal.ttf
+    - family: FlxPlayfairDisplayLatinExt
+      fonts:
+        - asset: assets/fonts/display_names/playfair-display-latin-ext-700-normal.ttf
+    - family: FlxPressStart2PCyrillic
+      fonts:
+        - asset: assets/fonts/display_names/press-start-2p-cyrillic-400-normal.ttf
+    - family: FlxPressStart2P
+      fonts:
+        - asset: assets/fonts/display_names/press-start-2p-latin-400-normal.ttf
+    - family: FlxPressStart2PLatinExt
+      fonts:
+        - asset: assets/fonts/display_names/press-start-2p-latin-ext-400-normal.ttf
     - family: IBMPlexSans
       fonts:
         - asset: assets/fonts/IBMPlexSans-Regular.ttf

@@ -94,6 +94,7 @@ class _DesktopUserAreaCardState extends ConsumerState<_DesktopUserAreaCard> {
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: UserProfilePopoutFrame(
+        userId: profile.id,
         scrollController: _scrollController,
         accentColor: resolveGuildProfileBannerColor(
           bannerColor: null,

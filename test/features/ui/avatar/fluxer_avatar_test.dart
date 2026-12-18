@@ -5,6 +5,7 @@ import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
+import 'package:fluxer_app/features/cosmetics/providers/cosmetics_provider.dart';
 import 'package:fluxer_app/features/profile/providers/user_presence_provider.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar_cluster.dart';
@@ -14,15 +15,29 @@ import 'package:fluxer_app/features/ui/status_indicator/fluxer_status_indicator.
 import 'package:fluxer_app/features/ui/status_indicator/fluxer_typing_status_indicator.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+class _NoShop extends Cosmetics {
+  @override
+  CosmeticsState build() => const CosmeticsState();
+
+  @override
+  void watchUser(String userId) {}
+
+  @override
+  void unwatchUser(String userId) {}
+}
+
 Widget buildTestApp(Widget child) {
   final colorTheme = buildDarkColorTheme();
-  return MaterialApp(
-    theme: buildFluxerTheme(
-      colorTheme: colorTheme,
-      textTheme: FluxerTextTheme.fromColors(colorTheme),
-      layoutTheme: FluxerLayoutTheme.scaled(),
+  return ProviderScope(
+    overrides: [cosmeticsProvider.overrideWith(_NoShop.new)],
+    child: MaterialApp(
+      theme: buildFluxerTheme(
+        colorTheme: colorTheme,
+        textTheme: FluxerTextTheme.fromColors(colorTheme),
+        layoutTheme: FluxerLayoutTheme.scaled(),
+      ),
+      home: Scaffold(body: child),
     ),
-    home: Scaffold(body: child),
   );
 }
 

@@ -1,3 +1,4 @@
+import 'package:fluxer_app/features/cosmetics/presentation/cosmetics_text.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_nav_group.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -49,6 +50,8 @@ String userSettingsSectionLabel(
       return l10n.userSettingsNavDefaultApps;
     case UserSettingsSection.appIcon:
       return l10n.userSettingsNavAppIcon;
+    case UserSettingsSection.shop:
+      return CosmeticsText.shop;
     case UserSettingsSection.desktop:
       return l10n.userSettingsNavDesktop;
     case UserSettingsSection.advanced:

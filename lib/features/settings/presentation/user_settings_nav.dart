@@ -262,6 +262,10 @@ const _userSettingsDesktopNavBilling = [
 const _userSettingsDesktopNavApplicationStart = [
   UserSettingsDesktopNavEntry.separator(UserSettingsNavGroup.application),
   UserSettingsDesktopNavEntry.link(
+    UserSettingsSection.shop,
+    icon: PhosphorIconsFill.storefront,
+  ),
+  UserSettingsDesktopNavEntry.link(
     UserSettingsSection.lookAndFeel,
     icon: PhosphorIconsFill.paintBrush,
   ),
@@ -528,6 +532,7 @@ List<FluxerSettingsNavGroup> buildUserSettingsMobileNavGroups({
     FluxerSettingsNavGroup(
       label: userSettingsNavGroupLabel(l10n, UserSettingsNavGroup.application),
       items: [
+        link(UserSettingsSection.shop, PhosphorIconsFill.storefront),
         link(UserSettingsSection.lookAndFeel, PhosphorIconsFill.paintBrush),
         link(UserSettingsSection.notifications, PhosphorIconsFill.bell),
         link(

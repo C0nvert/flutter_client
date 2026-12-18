@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/cosmetics/presentation/cosmetic_visuals.dart';
 import 'package:fluxer_app/features/profile/domain/custom_status_utils.dart';
 import 'package:fluxer_app/features/profile/domain/presence_status_labels.dart';
 import 'package:fluxer_app/features/profile/providers/user_presence_provider.dart';
@@ -362,17 +363,15 @@ class _DesktopUserIdentityButtonState
       avatarColor: avatarColor,
       size: kUserAreaDesktopContentHeight,
     );
-    final Widget name = Text(
+    final Widget name = CosmeticName(
       displayName,
+      userId: userId,
       style: context.textStyles.label.copyWith(
         color: colors.textPrimary,
         fontSize: 14,
         fontWeight: FontWeight.w500,
         height: 18 / 14,
       ),
-      maxLines: 1,
-      softWrap: false,
-      overflow: TextOverflow.ellipsis,
     );
     final BorderRadius hoverRadius = BorderRadius.circular(
       layout.radiusMd.topLeft.x + layout.s1,
@@ -391,18 +390,22 @@ class _DesktopUserIdentityButtonState
                 top: -layout.s1,
                 right: -layout.s1,
                 bottom: -layout.s1,
-                child: AnimatedContainer(
-                  duration: context.motion.panel,
-                  curve: Curves.ease,
-                  decoration: BoxDecoration(
-                    color: rolled
-                        ? fluxerCssColorMix(
-                            colors.textPrimary,
-                            Colors.transparent,
-                            0.03,
-                          )
-                        : Colors.transparent,
-                    borderRadius: hoverRadius,
+                child: NameplateBackground(
+                  userId: userId,
+                  borderRadius: hoverRadius,
+                  child: AnimatedContainer(
+                    duration: context.motion.panel,
+                    curve: Curves.ease,
+                    decoration: BoxDecoration(
+                      color: rolled
+                          ? fluxerCssColorMix(
+                              colors.textPrimary,
+                              Colors.transparent,
+                              0.03,
+                            )
+                          : Colors.transparent,
+                      borderRadius: hoverRadius,
+                    ),
                   ),
                 ),
               ),

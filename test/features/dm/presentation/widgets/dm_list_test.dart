@@ -22,6 +22,7 @@ import 'package:fluxer_app/features/channels/presentation/widgets/unread_indicat
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_markdown.dart';
+import 'package:fluxer_app/features/cosmetics/presentation/cosmetic_visuals.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/presentation/widgets/dm_list.dart';
 import 'package:fluxer_app/features/dm/presentation/widgets/dm_list_skeleton.dart';
@@ -326,7 +327,8 @@ void main() {
 
           final hasTitle = widget.children.any(
             (child) => switch (child) {
-              Flexible(child: final Text text) => text.data == 'Pinned Chat',
+              Flexible(child: final CosmeticName text) =>
+                text.name == 'Pinned Chat',
               _ => false,
             },
           );

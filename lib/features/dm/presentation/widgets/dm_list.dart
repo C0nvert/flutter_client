@@ -20,6 +20,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/channel/hover_prel
 import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/utils/messages/delete_my_messages_in_channel_action.dart';
+import 'package:fluxer_app/features/cosmetics/presentation/cosmetic_visuals.dart';
 import 'package:fluxer_app/features/dm/domain/channel_types.dart';
 import 'package:fluxer_app/features/dm/domain/create_dm_restriction.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
@@ -1479,11 +1480,10 @@ class _DMListState extends ConsumerState<DMList> {
                               ),
                             ),
                           Flexible(
-                            child: Text(
+                            child: CosmeticName(
                               displayName,
+                              userId: c.isGroup ? null : c.recipientId,
                               style: titleStyle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           if (!c.isGroup && isBotOrSystemDmRecipient(c))

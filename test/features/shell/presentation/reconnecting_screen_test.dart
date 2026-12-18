@@ -228,5 +228,6 @@ void main() {
     expect(find.byType(AccountSwitcherSheetBody), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(minutes: 1));
   });
 }

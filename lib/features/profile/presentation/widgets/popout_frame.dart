@@ -1,4 +1,6 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/cosmetics/presentation/cosmetic_visuals.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/banner_menu_region.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_badges.dart';
 import 'package:fluxer_app/features/profile/utils/badge_media.dart';
@@ -16,7 +18,7 @@ const double _kBadgesBottomOverhang = 5;
 const double _kBadgesEnd = 10;
 const double _kBadgesReservedWidth = 112;
 
-class UserProfilePopoutFrame extends StatelessWidget {
+class UserProfilePopoutFrame extends ConsumerWidget {
   const UserProfilePopoutFrame({
     required this.scrollController,
     required this.accentColor,
@@ -27,6 +29,8 @@ class UserProfilePopoutFrame extends StatelessWidget {
     this.topEndAction,
     this.footer,
     this.onBannerSecondaryTap,
+    this.userId,
+    this.minHeight = 0,
     super.key,
   });
 
@@ -40,14 +44,20 @@ class UserProfilePopoutFrame extends StatelessWidget {
   final Widget? footer;
   final ValueChanged<Offset>? onBannerSecondaryTap;
 
+  /// Whose profile effect, frame and colors the card shows.
+  final String? userId;
+  final double minHeight;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final Gradient? gradient = watchProfileGradient(context, ref, userId);
     final layout = context.layout;
     final Widget? footerWidget = footer;
     final Widget? action = topEndAction;
-    return DecoratedBox(
+    final Widget card = DecoratedBox(
       decoration: BoxDecoration(
         color: context.colors.backgroundPrimary,
+        gradient: gradient,
         border: Border.all(color: accentColor, width: _kBorderWidth),
         borderRadius: BorderRadius.circular(_kOuterRadius),
       ),
@@ -155,6 +165,24 @@ class UserProfilePopoutFrame extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+    return ProfileFrame(
+      userId: userId,
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: <Widget>[
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: minHeight),
+            child: card,
+          ),
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(_kOuterRadius),
+              child: ProfileEffect(userId: userId),
+            ),
+          ),
+        ],
       ),
     );
   }

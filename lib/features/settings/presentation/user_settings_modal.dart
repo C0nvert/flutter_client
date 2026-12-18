@@ -14,6 +14,7 @@ import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart'
 import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/cosmetics/presentation/user_shop_settings.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/settings/page.dart';
 import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/guilds/utils/invites/link_navigator.dart';
@@ -1335,6 +1336,8 @@ Widget _buildUserSettingsSectionBody({
       return scrollController == null
           ? const UserAppIconSettings()
           : UserAppIconSettings(scrollController: scrollController);
+    case UserSettingsSection.shop:
+      return UserShopSettings(scrollController: scrollController);
     case UserSettingsSection.desktop:
       if (!isFluxerDesktopOs) {
         return const SizedBox.shrink();

@@ -237,6 +237,8 @@ UserSettingsSection? mapUserSettingsDeepLinkToSection(
       return UserSettingsSection.defaultApps;
     case 'app_icon':
       return UserSettingsSection.appIcon;
+    case 'shop':
+      return UserSettingsSection.shop;
     case 'desktop':
       if (!isFluxerDesktopOs) {
         return null;

@@ -16,6 +16,7 @@ import 'package:fluxer_app/core/router/route_names.dart' show RoutePaths;
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/cosmetics/presentation/cosmetic_visuals.dart';
 import 'package:fluxer_app/features/dm/domain/channel_types.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/friends/domain/friend.dart';
@@ -834,16 +835,15 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
       ),
     );
     final int nameLength = math.max(displayName.characters.length, 1);
-    final Widget name = Text(
+    final Widget name = CosmeticName(
       displayName,
+      userId: isWebhook ? null : userId,
       style: textStyles.heading.copyWith(
         color: colors.textPrimary,
         fontSize: (480 / nameLength).clamp(17.0, 20.0),
         fontWeight: FontWeight.w500,
         height: 24 / (480 / nameLength).clamp(17.0, 20.0),
       ),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
     );
     final Widget? footer = isWebhook
         ? null
@@ -869,6 +869,7 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
           );
 
     final Widget frame = UserProfilePopoutFrame(
+      userId: isWebhook ? null : userId,
       scrollController: widget.scrollController,
       accentColor: bannerColor,
       bannerUrl: bannerUrl,

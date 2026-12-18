@@ -1923,6 +1923,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                 : null,
             child: MessageAuthorName(
               name: authorDisplay.displayName,
+              userId: msg.webhookId == null ? msg.authorId : null,
               underlineOnHover: _canOpenAuthorProfile(msg),
               style: nameStyle,
             ),
@@ -2188,6 +2189,9 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                                   : null,
                               child: MessageAuthorName(
                                 name: authorDisplay.displayName,
+                                userId: msg.webhookId == null
+                                    ? msg.authorId
+                                    : null,
                                 underlineOnHover: _canOpenAuthorProfile(msg),
                                 style: context.textStyles.username.copyWith(
                                   color:

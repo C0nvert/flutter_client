@@ -7,6 +7,7 @@ import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/providers/typing_provider.dart';
+import 'package:fluxer_app/features/cosmetics/presentation/cosmetic_visuals.dart';
 import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
 import 'package:fluxer_app/features/members/domain/member_list_group_names.dart';
 import 'package:fluxer_app/features/members/presentation/menus/guild_member_context_menu.dart';
@@ -16,7 +17,6 @@ import 'package:fluxer_app/features/profile/domain/presence_status_labels.dart';
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
 import 'package:fluxer_app/features/profile/providers/user_presence_provider.dart';
 import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
-import 'package:fluxer_app/features/ui/tooltip/fluxer_truncated_tooltip_text.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -202,72 +202,76 @@ class _MemberListSidebarMemberRowState
               onLongPress: isTouchPrimaryInput(ref) ? openMenuAtCenter : null,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 1),
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: layout.s2),
-                  decoration: BoxDecoration(
-                    color: (_isHovered && hoverAllowed)
-                        ? context.colors.backgroundModifierHover
-                        : Colors.transparent,
-                    borderRadius: layout.radiusMd,
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      FluxerAvatar.user(
-                        fallbackText: displayName,
-                        userId: widget.userId,
-                        imageUrl: avatarUrl,
-                        avatarColor: member.user.avatarColor,
-                        status: status,
-                        isMobileStatus: presence.mobile,
-                        isTyping: isTyping,
-                        size: 32,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Row(
-                              children: <Widget>[
-                                Flexible(
-                                  child: Text(
-                                    displayName,
-                                    style: context.textStyles.label.copyWith(
-                                      color: roleColor != null
-                                          ? Color(roleColor)
-                                          : context.colors.textChat,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                if (widget.isOwner) ...<Widget>[
-                                  SizedBox(width: layout.s1),
-                                  const PhosphorIcon(
-                                    PhosphorIconsFill.crown,
-                                    size: 12,
-                                    color: Color(0xFFFAA61A),
-                                  ),
-                                ],
-                                if (showUserTag) ...<Widget>[
-                                  SizedBox(width: layout.s1),
-                                  FluxerUserTag(
-                                    isSystem: member.user.system ?? false,
-                                  ),
-                                ],
-                              ],
-                            ),
-                            if (hasVisibleCustomStatus(customStatus))
-                              CustomStatusDisplay(
-                                stored: customStatus,
-                                maxLines: 1,
-                                emojiSize: 14,
-                              ),
-                          ],
+                child: NameplateBackground(
+                  userId: widget.userId,
+                  borderRadius: layout.radiusMd,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: layout.s2),
+                    decoration: BoxDecoration(
+                      color: (_isHovered && hoverAllowed)
+                          ? context.colors.backgroundModifierHover
+                          : Colors.transparent,
+                      borderRadius: layout.radiusMd,
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        FluxerAvatar.user(
+                          fallbackText: displayName,
+                          userId: widget.userId,
+                          imageUrl: avatarUrl,
+                          avatarColor: member.user.avatarColor,
+                          status: status,
+                          isMobileStatus: presence.mobile,
+                          isTyping: isTyping,
+                          size: 32,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Row(
+                                children: <Widget>[
+                                  Flexible(
+                                    child: CosmeticName(
+                                      displayName,
+                                      userId: widget.userId,
+                                      style: context.textStyles.label.copyWith(
+                                        color: roleColor != null
+                                            ? Color(roleColor)
+                                            : context.colors.textChat,
+                                      ),
+                                    ),
+                                  ),
+                                  if (widget.isOwner) ...<Widget>[
+                                    SizedBox(width: layout.s1),
+                                    const PhosphorIcon(
+                                      PhosphorIconsFill.crown,
+                                      size: 12,
+                                      color: Color(0xFFFAA61A),
+                                    ),
+                                  ],
+                                  if (showUserTag) ...<Widget>[
+                                    SizedBox(width: layout.s1),
+                                    FluxerUserTag(
+                                      isSystem: member.user.system ?? false,
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              if (hasVisibleCustomStatus(customStatus))
+                                CustomStatusDisplay(
+                                  stored: customStatus,
+                                  maxLines: 1,
+                                  emojiSize: 14,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -350,90 +354,95 @@ class _MemberListSidebarMemberRowState
                   unawaited(_openContextMenu(member, details.globalPosition)),
               child: Opacity(
                 opacity: faded ? 0.3 : 1,
-                child: Container(
-                  height:
-                      rowHeight -
-                      (kMemberListDesktopRowHeight -
-                          kMemberListDesktopRowContentHeight),
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: active
-                        ? colors.backgroundModifierSelected
-                        : (_isHovered && hoverAllowed)
-                        ? colors.backgroundModifierHover
-                        : Colors.transparent,
-                    borderRadius: context.layout.radiusMd,
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      FluxerAvatar.user(
-                        fallbackText: displayName,
-                        userId: widget.userId,
-                        imageUrl: avatarUrl,
-                        avatarColor: member.user.avatarColor,
-                        status: status,
-                        isMobileStatus: isMobileStatus,
-                        isTyping: isTyping,
-                        size: 32,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Row(
-                              children: <Widget>[
-                                Flexible(
-                                  child: FluxerTruncatedTooltipText(
-                                    displayName,
-                                    style: fluxerDesktopRowTitleStyle(
-                                      context,
-                                    ).copyWith(color: nameColor),
-                                  ),
-                                ),
-                                if (widget.isOwner)
-                                  Padding(
-                                    padding: const EdgeInsetsDirectional.only(
-                                      start: 4,
-                                      top: 1.6,
-                                    ),
-                                    child: FluxerTooltip(
-                                      message: FluxerLocalizations.of(
+                child: NameplateBackground(
+                  userId: widget.userId,
+                  borderRadius: context.layout.radiusMd,
+                  child: Container(
+                    height:
+                        rowHeight -
+                        (kMemberListDesktopRowHeight -
+                            kMemberListDesktopRowContentHeight),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    decoration: BoxDecoration(
+                      color: active
+                          ? colors.backgroundModifierSelected
+                          : (_isHovered && hoverAllowed)
+                          ? colors.backgroundModifierHover
+                          : Colors.transparent,
+                      borderRadius: context.layout.radiusMd,
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        FluxerAvatar.user(
+                          fallbackText: displayName,
+                          userId: widget.userId,
+                          imageUrl: avatarUrl,
+                          avatarColor: member.user.avatarColor,
+                          status: status,
+                          isMobileStatus: isMobileStatus,
+                          isTyping: isTyping,
+                          size: 32,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Row(
+                                children: <Widget>[
+                                  Flexible(
+                                    child: CosmeticName(
+                                      displayName,
+                                      userId: widget.userId,
+                                      style: fluxerDesktopRowTitleStyle(
                                         context,
-                                      ).guildMembersCommunityOwner,
-                                      child: const PhosphorIcon(
-                                        PhosphorIconsRegular.crown,
-                                        size: 14,
-                                        color: Color(0xFFD8B36F),
+                                      ).copyWith(color: nameColor),
+                                    ),
+                                  ),
+                                  if (widget.isOwner)
+                                    Padding(
+                                      padding: const EdgeInsetsDirectional.only(
+                                        start: 4,
+                                        top: 1.6,
+                                      ),
+                                      child: FluxerTooltip(
+                                        message: FluxerLocalizations.of(
+                                          context,
+                                        ).guildMembersCommunityOwner,
+                                        child: const PhosphorIcon(
+                                          PhosphorIconsRegular.crown,
+                                          size: 14,
+                                          color: Color(0xFFD8B36F),
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                if (showUserTag)
-                                  Padding(
-                                    padding: const EdgeInsetsDirectional.only(
-                                      start: 4,
+                                  if (showUserTag)
+                                    Padding(
+                                      padding: const EdgeInsetsDirectional.only(
+                                        start: 4,
+                                      ),
+                                      child: FluxerUserTag(
+                                        isSystem: member.user.system ?? false,
+                                      ),
                                     ),
-                                    child: FluxerUserTag(
-                                      isSystem: member.user.system ?? false,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                            if (hasVisibleCustomStatus(customStatus))
-                              CustomStatusDisplay(
-                                stored: customStatus,
-                                maxLines: 1,
-                                emojiSize: 14,
-                                textStyle: fluxerDesktopRowSubtextStyle(
-                                  context,
-                                ).copyWith(height: 14 / 11),
+                                ],
                               ),
-                          ],
+                              if (hasVisibleCustomStatus(customStatus))
+                                CustomStatusDisplay(
+                                  stored: customStatus,
+                                  maxLines: 1,
+                                  emojiSize: 14,
+                                  textStyle: fluxerDesktopRowSubtextStyle(
+                                    context,
+                                  ).copyWith(height: 14 / 11),
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
