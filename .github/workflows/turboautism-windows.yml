@@ -1,0 +1,105 @@
+name: Turboautism Windows build
+
+# Builds the Windows app without signing. Runs on every push to this branch.
+on:
+  push:
+    branches: [turboautism]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: turboautism-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Provide unzip for Flutter setup
+        run: |
+          mkdir -p "$RUNNER_TEMP/unzip-shim"
+          cat > "$RUNNER_TEMP/unzip-shim/unzip" <<'EOF'
+          #!/usr/bin/env bash
+          set -eu
+          if [ "$#" -ne 5 ] || [ "$1 $2 $4" != "-q -o -d" ]; then
+            echo "unzip shim only supports: unzip -q -o <archive> -d <directory>" >&2
+            exit 2
+          fi
+          exec "$(cygpath --sysdir)/tar.exe" -xf "$3" -C "$5"
+          EOF
+          chmod +x "$RUNNER_TEMP/unzip-shim/unzip"
+          printf '%s\\unzip-shim\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Set up Flutter
+        # Temp use while waiting for a pr: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+
+      - name: Set up Rust and native asset build hooks
+        run: |
+          rustup show active-toolchain || rustup toolchain install stable
+          rustup target add x86_64-pc-windows-msvc
+          (cd fluxer && rustup toolchain install && rustup target add x86_64-pc-windows-msvc)
+          flutter config --enable-native-assets
+
+      - name: Restore pub cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~\AppData\Local\Pub\Cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+
+      - name: Configure OSS build tree
+        run: dart tool/configure_build.dart --profile=oss
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Prefetch Rust toolchains for native asset hooks
+        run: bash tool/prefetch_native_rust_toolchains.sh
+
+      - name: Run build_runner
+        run: dart run build_runner build
+
+      - name: Build Windows app
+        run: |
+          flutter build windows --release \
+            --build-number "$GITHUB_RUN_NUMBER" \
+            --dart-define-from-file=tool/dart_defines/canary.json \
+            --dart-define=BUILD_TIMESTAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --dart-define=CANARY_NUMBER="$GITHUB_RUN_NUMBER"
+
+      - name: Add the Visual C++ runtime and the license
+        run: |
+          APP_DIR=build/windows/x64/runner/Release
+          for dll in msvcp140 msvcp140_1 msvcp140_2 vcruntime140 vcruntime140_1; do
+            [ -f "$APP_DIR/$dll.dll" ] || cp "$(cygpath --sysdir)/$dll.dll" "$APP_DIR/"
+          done
+          cp LICENSE "$APP_DIR/LICENSE.txt"
+          echo "Source code: https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA" > "$APP_DIR/SOURCE.txt"
+          ls -la "$APP_DIR"
+
+      - name: Upload the app
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Turboautism-Oxygen-Windows
+          path: build/windows/x64/runner/Release
+          if-no-files-found: error
+          retention-days: 30
