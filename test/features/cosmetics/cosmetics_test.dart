@@ -6,7 +6,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
-import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/cosmetics/domain/cosmetics.dart';
 import 'package:fluxer_app/features/cosmetics/presentation/cosmetic_image.dart';
@@ -98,7 +97,11 @@ void main() {
     );
     expect(
       (load('a.webm') as CachedNetworkImageProvider).url,
-      'https://chat.example/api/v1/cosmetics/animations/a.webm',
+      'https://chat.example/api/v1/cosmetics/animations/a.webm?v=2',
+    );
+    expect(
+      (load('${kStillOfVideo}a.webm') as CachedNetworkImageProvider).url,
+      'https://chat.example/api/v1/cosmetics/stills/a.webm?v=2',
     );
   });
 

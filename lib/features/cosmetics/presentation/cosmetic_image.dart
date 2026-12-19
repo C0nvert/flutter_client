@@ -55,11 +55,13 @@ final cosmeticImageLoaderProvider = Provider<ImageProvider Function(String)>((
   Ref ref,
 ) {
   final String base = ref.watch(cosmeticsBaseProvider);
-  // The video player can't show videos with transparency. The server has them
-  // as moving pictures too.
+  // The video player can't show videos with transparency, so the server makes
+  // pictures from them. The number goes up when it makes them in a better way.
   return (String asset) => CachedNetworkImageProvider(
-    asset.endsWith('.webm')
-        ? '${base}animations/$asset'
+    asset.startsWith(kStillOfVideo)
+        ? '${base}stills/${asset.substring(kStillOfVideo.length)}?v=2'
+        : asset.endsWith('.webm')
+        ? '${base}animations/$asset?v=2'
         : '${base}assets/$asset',
   );
 });

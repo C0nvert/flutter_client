@@ -161,12 +161,14 @@ class NameplateImage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     const BoxFit fit = BoxFit.cover;
     const AlignmentGeometry alignment = AlignmentDirectional.centerEnd;
-    final String? stillAsset = item.still;
+    final String? stillAsset = item.stillAsset;
     final Widget still = stillAsset == null
         ? const SizedBox.shrink()
         : CosmeticImage(stillAsset, fit: fit, alignment: alignment);
     if (stillAsset != null &&
-        (!moving || MediaQuery.disableAnimationsOf(context))) {
+        (!moving ||
+            item.asset.endsWith('.mp4') ||
+            MediaQuery.disableAnimationsOf(context))) {
       return still;
     }
     return Image(

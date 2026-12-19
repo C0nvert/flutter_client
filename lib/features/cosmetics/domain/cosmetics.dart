@@ -22,6 +22,9 @@ const List<String> kNameEffects = <String>[
   'pop',
 ];
 
+/// In front of the name of a video it means the still picture of it.
+const String kStillOfVideo = 'still:';
+
 List<String> _strings(Object? value) =>
     value is List ? value.whereType<String>().toList() : const <String>[];
 
@@ -78,6 +81,15 @@ class CosmeticItem {
   final Map<String, String> frame;
 
   bool get isVideo => asset.endsWith('.webm') || asset.endsWith('.mp4');
+
+  /// The picture for where nothing should move. Null if there is none.
+  String? get stillAsset =>
+      still ??
+      (asset.endsWith('.webm')
+          ? '$kStillOfVideo$asset'
+          : isVideo
+          ? null
+          : asset);
 
   WearableKind? get wearable => WearableKind.values.asNameMap()[kind];
 

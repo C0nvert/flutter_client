@@ -25,7 +25,7 @@ class CosmeticsText {
   String get effects => _pick('Effects', 'Effekte', 'Эффекты');
   String get frames => _pick('Frames', 'Rahmen', 'Рамки');
   String get decoration =>
-      _pick('Avatar decoration', 'Avatardekoration', 'Украшение аватара');
+      _pick('Avatar decoration', 'Avatar-Dekoration', 'Украшение аватара');
   String get nameplate => _pick('Nameplate', 'Namensschild', 'Табличка');
   String get effect =>
       _pick('Profile effect', 'Profil-Effekt', 'Эффект профиля');
@@ -58,10 +58,27 @@ class CosmeticsText {
     'Пока пусто. Администраторы добавляют наборы в браузере: Настройки > Магазин.',
   );
   String get intro => _pick(
-    'Everything here is free for everyone.',
-    'Hier ist alles für alle kostenlos.',
-    'Здесь всё бесплатно для всех.',
+    'Everything here is free for everyone. One click puts something on right away, a second one takes it off again.',
+    'Hier ist alles für alle kostenlos. Ein Klick legt etwas sofort an, ein zweiter legt es wieder ab.',
+    'Здесь всё бесплатно для всех. Один щелчок сразу надевает вещь, второй снимает.',
   );
+  String get profileIntro => _pick(
+    'Click a tile to change that part of your profile. Everything is free.',
+    'Klick auf eine Kachel, um diesen Teil deines Profils zu ändern. Alles ist kostenlos.',
+    'Нажмите на плитку, чтобы изменить эту часть профиля. Всё бесплатно.',
+  );
+  String get avatar => _pick('Avatar', 'Avatar', 'Аватар');
+  String get banner => _pick('Banner', 'Banner', 'Баннер');
+  String get avatarAndDecoration =>
+      _pick('Avatar & decoration', 'Avatar & Dekoration', 'Аватар и украшение');
+  String get themeAndBanner =>
+      _pick('Theme & banner', 'Schema & Banner', 'Тема и баннер');
+  String get effectAndFrame => _pick(
+    'Profile effect & frame',
+    'Profil-Effekt & Rahmen',
+    'Эффект и рамка профиля',
+  );
+  String get addZip => _pick('Add ZIP', 'ZIP hinzufügen', 'Добавить ZIP');
   String get notSaved => _pick(
     "That couldn't be saved. Try again.",
     'Das konnte nicht gespeichert werden. Versuch es nochmal.',

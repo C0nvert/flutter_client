@@ -1337,7 +1337,12 @@ Widget _buildUserSettingsSectionBody({
           ? const UserAppIconSettings()
           : UserAppIconSettings(scrollController: scrollController);
     case UserSettingsSection.shop:
-      return UserShopSettings(scrollController: scrollController);
+      return UserShopSettings(
+        scrollController: scrollController,
+        onOpenProfile: onNavigateSection == null
+            ? null
+            : () => onNavigateSection(UserSettingsSection.profile),
+      );
     case UserSettingsSection.desktop:
       if (!isFluxerDesktopOs) {
         return const SizedBox.shrink();

@@ -22,12 +22,16 @@ class CosmeticsState {
     this.items = const <String, CosmeticItem>{},
     this.loadouts = const <String, CosmeticLoadout>{},
     this.status = CatalogStatus.idle,
+    this.canManage = false,
   });
 
   final List<CosmeticBundle> bundles;
   final Map<String, CosmeticItem> items;
   final Map<String, CosmeticLoadout> loadouts;
   final CatalogStatus status;
+
+  /// Whether this person may add bundles.
+  final bool canManage;
 
   CosmeticLoadout loadoutOf(String? userId) =>
       loadouts[userId] ?? CosmeticLoadout.empty;
@@ -40,6 +44,7 @@ class CosmeticsState {
     items: items,
     loadouts: loadouts ?? this.loadouts,
     status: status ?? this.status,
+    canManage: canManage,
   );
 }
 
@@ -215,6 +220,7 @@ class Cosmetics extends Notifier<CosmeticsState> {
         },
         loadouts: state.loadouts,
         status: CatalogStatus.ready,
+        canManage: response.data?['can_manage'] == true,
       );
     } on DioException catch (error) {
       if (!ref.mounted || session != _session) {
