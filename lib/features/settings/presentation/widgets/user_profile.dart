@@ -64,6 +64,10 @@ bool _accentColorIsDefault(UserSettingsViewState state) {
   return state.accentColor == null;
 }
 
+/// The preview stays beside the form where there is room for both.
+const double _kSideBySideMinWidth = 680;
+const double _kPreviewColumnWidth = kProfilePreviewWidth + 36;
+
 class UserProfile extends ConsumerStatefulWidget {
   const UserProfile({super.key, this.scrollController});
 
@@ -466,182 +470,203 @@ class _UserProfileState extends ConsumerState<UserProfile> {
     final layout = context.layout;
     final l10n = FluxerLocalizations.of(context);
 
-    return Column(
-      children: [
-        Expanded(
-          child: SingleChildScrollView(
-            controller: widget.scrollController,
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: settingsScrollPaddingWithSaveBar(context),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                FluxerSettingsSection(
-                  title: l10n.profileCustomizationTitle,
-                  description: l10n.profileCustomizationDescription,
-                  isFirst: true,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildProfileTypeSelector(state, vm, layout, l10n),
-                        if (state.isLoadingGuildProfile) ...[
-                          SizedBox(height: layout.s6),
-                          const Center(child: FluxerLoadingSpinner()),
-                        ],
-                        if (!state.isPerGuildProfile) ...[
-                          SizedBox(height: layout.s6),
-                          _buildUsernameSection(state, layout, l10n),
-                        ],
-                        if (!state.isPerGuildProfile) ...[
-                          SizedBox(height: layout.s6),
-                          FluxerInput(
-                            controller: _displayNameController,
-                            label: l10n.displayNameLabel,
-                            hint: state.username,
-                            maxLength: _kMaxDisplayNameLength,
-                            textCapitalization: TextCapitalization.words,
-                            onChanged: vm.updateDisplayName,
-                            onTapOutside: (_) =>
-                                FocusManager.instance.primaryFocus?.unfocus(),
-                          ),
-                        ],
-                        if (state.isPerGuildProfile &&
-                            !state.isLoadingGuildProfile) ...[
-                          SizedBox(height: layout.s6),
-                          FluxerInput(
-                            controller: _nickController,
-                            label: l10n.communityNicknameLabel,
-                            hint: state.username,
-                            maxLength: _kMaxDisplayNameLength,
-                            enabled: state.canChangeNickname,
-                            textCapitalization: TextCapitalization.words,
-                            onChanged: vm.updateNick,
-                            onTapOutside: (_) =>
-                                FocusManager.instance.primaryFocus?.unfocus(),
-                          ),
-                        ],
+    final Widget preview = FluxerGestureDetector(
+      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      child: ProfilePreviewCard(state: state),
+    );
+
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final bool sideBySide = constraints.maxWidth >= _kSideBySideMinWidth;
+        final Widget form = SingleChildScrollView(
+          controller: widget.scrollController,
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: settingsScrollPaddingWithSaveBar(context),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FluxerSettingsSection(
+                title: l10n.profileCustomizationTitle,
+                description: l10n.profileCustomizationDescription,
+                isFirst: true,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildProfileTypeSelector(state, vm, layout, l10n),
+                      if (state.isLoadingGuildProfile) ...[
+                        SizedBox(height: layout.s6),
+                        const Center(child: FluxerLoadingSpinner()),
+                      ],
+                      if (!state.isPerGuildProfile) ...[
+                        SizedBox(height: layout.s6),
+                        _buildUsernameSection(state, layout, l10n),
+                      ],
+                      if (!state.isPerGuildProfile) ...[
                         SizedBox(height: layout.s6),
                         FluxerInput(
-                          controller: state.isPerGuildProfile
-                              ? _guildPronounsController
-                              : _pronounsController,
-                          label: l10n.pronounsLabel,
-                          maxLength: _kMaxPronounsLength,
-                          onChanged: state.isPerGuildProfile
-                              ? vm.updateGuildPronouns
-                              : vm.updatePronouns,
+                          controller: _displayNameController,
+                          label: l10n.displayNameLabel,
+                          hint: state.username,
+                          maxLength: _kMaxDisplayNameLength,
+                          textCapitalization: TextCapitalization.words,
+                          onChanged: vm.updateDisplayName,
                           onTapOutside: (_) =>
                               FocusManager.instance.primaryFocus?.unfocus(),
                         ),
-                        if (!state.isPerGuildProfile) ...[
+                      ],
+                      if (state.isPerGuildProfile &&
+                          !state.isLoadingGuildProfile) ...[
+                        SizedBox(height: layout.s6),
+                        FluxerInput(
+                          controller: _nickController,
+                          label: l10n.communityNicknameLabel,
+                          hint: state.username,
+                          maxLength: _kMaxDisplayNameLength,
+                          enabled: state.canChangeNickname,
+                          textCapitalization: TextCapitalization.words,
+                          onChanged: vm.updateNick,
+                          onTapOutside: (_) =>
+                              FocusManager.instance.primaryFocus?.unfocus(),
+                        ),
+                      ],
+                      SizedBox(height: layout.s6),
+                      FluxerInput(
+                        controller: state.isPerGuildProfile
+                            ? _guildPronounsController
+                            : _pronounsController,
+                        label: l10n.pronounsLabel,
+                        maxLength: _kMaxPronounsLength,
+                        onChanged: state.isPerGuildProfile
+                            ? vm.updateGuildPronouns
+                            : vm.updatePronouns,
+                        onTapOutside: (_) =>
+                            FocusManager.instance.primaryFocus?.unfocus(),
+                      ),
+                      if (!state.isPerGuildProfile) ...[
+                        SizedBox(height: layout.s6),
+                        ProfileLocalTimeSettingsSection(
+                          disabled: state.needsKnownEmailVerification,
+                        ),
+                      ],
+                      if (!state.isPerGuildProfile) ...[
+                        SizedBox(height: layout.s6),
+                        _buildAvatarSection(state, vm, layout, l10n),
+                        SizedBox(height: layout.s6),
+                        _buildBannerSection(state, vm, layout, l10n),
+                      ] else if (!state.isLoadingGuildProfile) ...[
+                        SizedBox(height: layout.s6),
+                        _buildGuildAvatarSection(state, vm, layout, l10n),
+                        if (!hasPerGuildProfiles &&
+                            shouldShowPremiumCommerce) ...[
                           SizedBox(height: layout.s6),
-                          ProfileLocalTimeSettingsSection(
-                            disabled: state.needsKnownEmailVerification,
-                          ),
-                        ],
-                        if (!state.isPerGuildProfile) ...[
-                          SizedBox(height: layout.s6),
-                          _buildAvatarSection(state, vm, layout, l10n),
-                          SizedBox(height: layout.s6),
-                          _buildBannerSection(state, vm, layout, l10n),
-                        ] else if (!state.isLoadingGuildProfile) ...[
-                          SizedBox(height: layout.s6),
-                          _buildGuildAvatarSection(state, vm, layout, l10n),
-                          if (!hasPerGuildProfiles &&
-                              shouldShowPremiumCommerce) ...[
-                            SizedBox(height: layout.s6),
-                            _buildPerGuildPremiumUpsell(l10n),
-                          ],
-                          SizedBox(height: layout.s6),
-                          Opacity(
-                            opacity: hasPerGuildProfiles ? 1.0 : 0.5,
-                            child: IgnorePointer(
-                              ignoring: !hasPerGuildProfiles,
-                              child: _buildGuildBannerSection(
-                                state,
-                                vm,
-                                layout,
-                                l10n,
-                              ),
-                            ),
-                          ),
+                          _buildPerGuildPremiumUpsell(l10n),
                         ],
                         SizedBox(height: layout.s6),
                         Opacity(
-                          opacity:
-                              state.isPerGuildProfile && !hasPerGuildProfiles
-                              ? 0.5
-                              : 1.0,
+                          opacity: hasPerGuildProfiles ? 1.0 : 0.5,
                           child: IgnorePointer(
-                            ignoring:
-                                state.isPerGuildProfile && !hasPerGuildProfiles,
-                            child: FluxerColorPickerField(
-                              label: l10n.accentColorLabel,
-                              description: l10n.accentColorDescription,
-                              value: _accentColorPickerValue(state),
-                              defaultValue: _kDefaultProfileAccentColor,
-                              isDefaultValue: _accentColorIsDefault(state),
-                              onReset: state.isPerGuildProfile
-                                  ? vm.resetGuildAccentColor
-                                  : vm.resetAccentColor,
-                              onChanged: state.isPerGuildProfile
-                                  ? vm.updateGuildAccentColor
-                                  : vm.updateAccentColor,
+                            ignoring: !hasPerGuildProfiles,
+                            child: _buildGuildBannerSection(
+                              state,
+                              vm,
+                              layout,
+                              l10n,
                             ),
                           ),
                         ),
-                        SizedBox(height: layout.s6),
-                        Opacity(
-                          opacity:
-                              state.isPerGuildProfile && !hasPerGuildProfiles
-                              ? 0.5
-                              : 1.0,
-                          child: IgnorePointer(
-                            ignoring:
-                                state.isPerGuildProfile && !hasPerGuildProfiles,
-                            child: Semantics(
-                              container: true,
-                              enabled:
-                                  !(state.isPerGuildProfile &&
-                                      !hasPerGuildProfiles),
-                              hint:
-                                  state.isPerGuildProfile &&
-                                      !hasPerGuildProfiles
-                                  ? l10n.perGuildPremiumUpsellText
-                                  : null,
-                              child: _buildBioSection(state, vm, layout, l10n),
-                            ),
+                      ],
+                      SizedBox(height: layout.s6),
+                      Opacity(
+                        opacity: state.isPerGuildProfile && !hasPerGuildProfiles
+                            ? 0.5
+                            : 1.0,
+                        child: IgnorePointer(
+                          ignoring:
+                              state.isPerGuildProfile && !hasPerGuildProfiles,
+                          child: FluxerColorPickerField(
+                            label: l10n.accentColorLabel,
+                            description: l10n.accentColorDescription,
+                            value: _accentColorPickerValue(state),
+                            defaultValue: _kDefaultProfileAccentColor,
+                            isDefaultValue: _accentColorIsDefault(state),
+                            onReset: state.isPerGuildProfile
+                                ? vm.resetGuildAccentColor
+                                : vm.resetAccentColor,
+                            onChanged: state.isPerGuildProfile
+                                ? vm.updateGuildAccentColor
+                                : vm.updateAccentColor,
                           ),
                         ),
+                      ),
+                      SizedBox(height: layout.s6),
+                      Opacity(
+                        opacity: state.isPerGuildProfile && !hasPerGuildProfiles
+                            ? 0.5
+                            : 1.0,
+                        child: IgnorePointer(
+                          ignoring:
+                              state.isPerGuildProfile && !hasPerGuildProfiles,
+                          child: Semantics(
+                            container: true,
+                            enabled:
+                                !(state.isPerGuildProfile &&
+                                    !hasPerGuildProfiles),
+                            hint:
+                                state.isPerGuildProfile && !hasPerGuildProfiles
+                                ? l10n.perGuildPremiumUpsellText
+                                : null,
+                            child: _buildBioSection(state, vm, layout, l10n),
+                          ),
+                        ),
+                      ),
+                      if (!sideBySide) ...[
+                        SizedBox(height: layout.s8),
+                        preview,
+                      ],
+                      if (!state.isPerGuildProfile) ...[
                         SizedBox(height: layout.s8),
                         FluxerGestureDetector(
                           onTap: () =>
                               FocusManager.instance.primaryFocus?.unfocus(),
                           behavior: HitTestBehavior.opaque,
                           excludeFromSemantics: true,
-                          child: ProfilePreviewCard(state: state),
+                          child: ProfileBadgeSettingsSection(state: state),
                         ),
-                        if (!state.isPerGuildProfile) ...[
-                          SizedBox(height: layout.s8),
-                          FluxerGestureDetector(
-                            onTap: () =>
-                                FocusManager.instance.primaryFocus?.unfocus(),
-                            behavior: HitTestBehavior.opaque,
-                            excludeFromSemantics: true,
-                            child: ProfileBadgeSettingsSection(state: state),
-                          ),
-                        ],
                       ],
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
           ),
-        ),
-        if (!state.isClaimed) _buildUnclaimedAccountBar(layout, l10n),
-      ],
+        );
+        return Column(
+          children: [
+            Expanded(
+              child: sideBySide
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: form),
+                        SizedBox(width: layout.s4),
+                        SizedBox(
+                          width: _kPreviewColumnWidth,
+                          child: SingleChildScrollView(
+                            padding: settingsScrollPaddingWithSaveBar(context),
+                            child: preview,
+                          ),
+                        ),
+                      ],
+                    )
+                  : form,
+            ),
+            if (!state.isClaimed) _buildUnclaimedAccountBar(layout, l10n),
+          ],
+        );
+      },
     );
   }
 

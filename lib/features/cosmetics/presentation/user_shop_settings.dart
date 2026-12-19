@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/cosmetics/domain/cosmetics.dart';
 import 'package:fluxer_app/features/cosmetics/presentation/cosmetic_image.dart';
 import 'package:fluxer_app/features/cosmetics/presentation/cosmetic_visuals.dart';
 import 'package:fluxer_app/features/cosmetics/presentation/cosmetics_text.dart';
+import 'package:fluxer_app/features/cosmetics/presentation/nameplate_preview_row.dart';
 import 'package:fluxer_app/features/cosmetics/providers/cosmetics_provider.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/identity_avatar.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/popout_frame.dart';
@@ -413,37 +414,15 @@ class _ProfilePreviewState extends ConsumerState<_ProfilePreview> {
                 ),
               ),
               const SizedBox(height: 48),
-              NameplateBackground(
+              NameplatePreviewRow(
                 userId: widget.userId,
-                borderRadius: context.layout.radiusMd,
-                child: Container(
-                  height: 44,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: context.colors.backgroundModifierHover,
-                    borderRadius: context.layout.radiusMd,
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      FluxerAvatar.user(
-                        userId: widget.userId,
-                        imageUrl: avatarUrl,
-                        fallbackText: name,
-                        status: 'online',
-                        size: 32,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: CosmeticName(
-                          name,
-                          userId: widget.userId,
-                          style: context.textStyles.label.copyWith(
-                            color: context.colors.textPrimary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                name: name,
+                avatar: FluxerAvatar.user(
+                  userId: widget.userId,
+                  imageUrl: avatarUrl,
+                  fallbackText: name,
+                  status: 'online',
+                  size: 32,
                 ),
               ),
             ],
@@ -464,7 +443,7 @@ class _ItemPicture extends StatelessWidget {
   Widget build(BuildContext context) {
     switch (item.wearable) {
       case WearableKind.nameplate:
-        return NameplateImage(item: item);
+        return NameplateImage(item: item, moving: playing);
       case WearableKind.effect:
         return CosmeticImage(
           playing ? item.asset : item.still ?? item.asset,

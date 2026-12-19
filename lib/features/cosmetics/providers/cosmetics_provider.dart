@@ -298,7 +298,7 @@ final catalogItemsProvider = Provider<List<CatalogItem>>((Ref ref) {
   );
 });
 
-final cosmeticAssetBaseProvider = Provider<String>((Ref ref) {
+final cosmeticsBaseProvider = Provider<String>((Ref ref) {
   final String base = ref.watch(fluxerBaseUrlProvider);
-  return '${base.endsWith('/') ? base.substring(0, base.length - 1) : base}/cosmetics/assets/';
+  return '${base.endsWith('/') ? base.substring(0, base.length - 1) : base}/cosmetics/';
 });

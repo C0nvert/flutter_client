@@ -1,2 +1,6 @@
 export 'guild_sidebar/guild_sidebar.dart'
-    show GuildSidebar, guildSidebarBannerHeight, guildSidebarBannerLayoutWidth;
+    show
+        GuildSidebar,
+        guildBannerAspectRatio,
+        guildSidebarBannerHeight,
+        guildSidebarBannerLayoutWidth;

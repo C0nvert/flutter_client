@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/cosmetics/presentation/cosmetic_visuals.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/banner_menu_region.dart';
 import 'package:fluxer_app/material_ui.dart';
 
-class UserProfileModalFrame extends StatelessWidget {
+class UserProfileModalFrame extends ConsumerWidget {
   const UserProfileModalFrame({
     required this.accentColor,
     required this.bannerUrl,
@@ -14,6 +16,7 @@ class UserProfileModalFrame extends StatelessWidget {
     required this.body,
     this.tabs,
     this.onBannerSecondaryTap,
+    this.userId,
     super.key,
   });
 
@@ -25,6 +28,9 @@ class UserProfileModalFrame extends StatelessWidget {
   final Widget? tabs;
   final Widget body;
   final ValueChanged<Offset>? onBannerSecondaryTap;
+
+  /// Whose profile effect, frame and colors the card shows.
+  final String? userId;
 
   static const double kMaxWidth = 640;
   static const double kAspectRatio = 10 / 13;
@@ -39,7 +45,17 @@ class UserProfileModalFrame extends StatelessWidget {
   static const double _kInset = 16 * _kScale;
   static const double _kGap = 12 * _kScale;
 
-  static Size sizeFor(Size viewport) {
+  /// The card gets smaller where [framed] so that the frame fits too.
+  static Size sizeFor(Size viewport, {bool framed = false}) {
+    if (framed) {
+      final EdgeInsets room = ProfileFrameMargin.perWidth;
+      final double width = math.min(
+        (viewport.width - 48) / (1 + room.horizontal),
+        (viewport.height - 48) / (1 / kAspectRatio + room.vertical),
+      );
+      final double fitting = math.max(320, math.min(kMaxWidth, width));
+      return Size(fitting, fitting / kAspectRatio);
+    }
     final double width = math.max(
       320,
       math.min(
@@ -51,13 +67,14 @@ class UserProfileModalFrame extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
     final Widget? tabs = this.tabs;
     const double avatarOuter = kAvatarSize / 2 + kAvatarRing;
-    return DecoratedBox(
+    final Widget card = DecoratedBox(
       decoration: BoxDecoration(
         color: colors.backgroundPrimary,
+        gradient: watchProfileGradient(context, ref, userId),
         border: Border.all(color: accentColor, width: _kBorderWidth),
         borderRadius: BorderRadius.circular(_kRadius),
       ),
@@ -133,6 +150,21 @@ class UserProfileModalFrame extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+    return ProfileFrame(
+      userId: userId,
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: <Widget>[
+          card,
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(_kRadius),
+              child: ProfileEffect(userId: userId),
+            ),
+          ),
+        ],
       ),
     );
   }

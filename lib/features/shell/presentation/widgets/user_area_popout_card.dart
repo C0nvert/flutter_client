@@ -204,15 +204,15 @@ class _DesktopUserAreaCardState extends ConsumerState<_DesktopUserAreaCard> {
           ],
         ),
         children: <Widget>[
-          Text(
+          CosmeticName(
             displayName,
+            userId: profile.id,
             style: textStyles.heading.copyWith(
               color: colors.textPrimary,
               fontSize: 20,
               fontWeight: FontWeight.w700,
             ),
             maxLines: 2,
-            overflow: TextOverflow.ellipsis,
           ),
           Row(
             children: <Widget>[

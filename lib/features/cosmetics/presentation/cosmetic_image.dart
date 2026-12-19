@@ -54,8 +54,14 @@ CosmeticItem? watchWornItem(
 final cosmeticImageLoaderProvider = Provider<ImageProvider Function(String)>((
   Ref ref,
 ) {
-  final String base = ref.watch(cosmeticAssetBaseProvider);
-  return (String asset) => CachedNetworkImageProvider('$base$asset');
+  final String base = ref.watch(cosmeticsBaseProvider);
+  // The video player can't show videos with transparency. The server has them
+  // as moving pictures too.
+  return (String asset) => CachedNetworkImageProvider(
+    asset.endsWith('.webm')
+        ? '${base}animations/$asset'
+        : '${base}assets/$asset',
+  );
 });
 
 ImageProvider cosmeticImageProvider(WidgetRef ref, String asset) =>

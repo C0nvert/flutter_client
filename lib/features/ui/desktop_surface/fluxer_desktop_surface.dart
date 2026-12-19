@@ -72,6 +72,7 @@ class FluxerDesktopPresentation {
     this.borderRadius,
     this.reveal = false,
     this.modalSize,
+    this.panelBuilder,
   });
 
   final FluxerDesktopSurface? surface;
@@ -82,6 +83,9 @@ class FluxerDesktopPresentation {
   final bool showPanelBorder;
   final double? borderRadius;
   final bool reveal;
+
+  /// Puts something around the panel, which is then placed along with it.
+  final Widget Function(Widget panel)? panelBuilder;
 }
 
 class FluxerDesktopSurfaceScope extends InheritedWidget {

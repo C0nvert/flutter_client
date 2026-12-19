@@ -8,7 +8,7 @@ typedef GuildSidebarHeaderTap =
 
 typedef GuildSidebarHeaderContextMenu = Future<void> Function(Offset position);
 
-class GuildSidebarHeader extends StatelessWidget {
+class GuildSidebarHeader extends ConsumerWidget {
   const GuildSidebarHeader({
     required this.guild,
     required this.outageUnavailable,
@@ -27,7 +27,8 @@ class GuildSidebarHeader extends StatelessWidget {
   final double scrollOffset;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final double bannerAspectRatio = _watchGuildBannerAspectRatio(ref, guild);
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final Size viewport = MediaQuery.sizeOf(context);
@@ -42,6 +43,7 @@ class GuildSidebarHeader extends StatelessWidget {
             ? guildSidebarBannerHeight(
                 width: width,
                 viewportHeight: viewport.height,
+                aspectRatio: bannerAspectRatio,
               )
             : kGuildSidebarHeaderMinHeight;
         final double range = fullHeight - kGuildSidebarHeaderMinHeight;
@@ -68,6 +70,7 @@ class GuildSidebarHeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.onTap,
     required this.bannerWidth,
     required this.viewportHeight,
+    required this.bannerAspectRatio,
     this.minimumShrinkOffset = 0,
     this.onContextMenu,
   });
@@ -78,6 +81,7 @@ class GuildSidebarHeaderDelegate extends SliverPersistentHeaderDelegate {
   final GuildSidebarHeaderContextMenu? onContextMenu;
   final double bannerWidth;
   final double viewportHeight;
+  final double bannerAspectRatio;
   final double minimumShrinkOffset;
 
   bool get _hasBanner => !outageUnavailable && guild.banner != null;
@@ -87,6 +91,7 @@ class GuildSidebarHeaderDelegate extends SliverPersistentHeaderDelegate {
       ? guildSidebarBannerHeight(
           width: bannerWidth,
           viewportHeight: viewportHeight,
+          aspectRatio: bannerAspectRatio,
         )
       : kGuildSidebarHeaderMinHeight;
 
@@ -123,6 +128,7 @@ class GuildSidebarHeaderDelegate extends SliverPersistentHeaderDelegate {
         oldDelegate.outageUnavailable != outageUnavailable ||
         oldDelegate.bannerWidth != bannerWidth ||
         oldDelegate.viewportHeight != viewportHeight ||
+        oldDelegate.bannerAspectRatio != bannerAspectRatio ||
         oldDelegate.minimumShrinkOffset != minimumShrinkOffset;
   }
 }

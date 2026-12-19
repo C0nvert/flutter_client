@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,7 +9,9 @@ import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/cosmetics/domain/cosmetics.dart';
+import 'package:fluxer_app/features/cosmetics/presentation/cosmetic_image.dart';
 import 'package:fluxer_app/features/cosmetics/providers/cosmetics_provider.dart';
+import 'package:fluxer_app/material_ui.dart';
 
 class _Server implements HttpClientAdapter {
   final List<RequestOptions> requests = <RequestOptions>[];
@@ -84,6 +87,20 @@ void main() {
 
   Future<void> settle() =>
       Future<void>.delayed(const Duration(milliseconds: 150));
+
+  test('loads nameplate videos as moving pictures', () {
+    final ImageProvider Function(String) load = container.read(
+      cosmeticImageLoaderProvider,
+    );
+    expect(
+      (load('a.png') as CachedNetworkImageProvider).url,
+      'https://chat.example/api/v1/cosmetics/assets/a.png',
+    );
+    expect(
+      (load('a.webm') as CachedNetworkImageProvider).url,
+      'https://chat.example/api/v1/cosmetics/animations/a.webm',
+    );
+  });
 
   test('always sends every field', () {
     expect(CosmeticLoadout.empty.toJson().keys, <String>[

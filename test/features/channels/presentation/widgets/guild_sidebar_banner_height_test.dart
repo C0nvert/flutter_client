@@ -1,3 +1,6 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/guild_sidebar.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
@@ -53,5 +56,30 @@ void main() {
       expect(guildSidebarBannerHeight(width: 0, viewportHeight: 900), 0);
       expect(guildSidebarBannerHeight(width: -10, viewportHeight: 900), 0);
     });
+  });
+
+  testWidgets('a wide banner keeps its shape', (WidgetTester tester) async {
+    Future<double?> ratioOf(int width, int height) =>
+        tester.runAsync<double>(() async {
+          final ui.PictureRecorder recorder = ui.PictureRecorder();
+          Canvas(recorder).drawColor(Colors.green, BlendMode.src);
+          final ui.Image image = await recorder.endRecording().toImage(
+            width,
+            height,
+          );
+          final ByteData? png = await image.toByteData(
+            format: ui.ImageByteFormat.png,
+          );
+          return guildBannerAspectRatio(MemoryImage(png!.buffer.asUint8List()));
+        });
+
+    expect(await ratioOf(30, 10), 3);
+    expect(await ratioOf(10, 10), Breakpoints.guildBannerAspectRatio);
+    expect(
+      await tester.runAsync(
+        () => guildBannerAspectRatio(MemoryImage(Uint8List(3))),
+      ),
+      Breakpoints.guildBannerAspectRatio,
+    );
   });
 }

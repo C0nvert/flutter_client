@@ -327,12 +327,13 @@ class _FluxerDesktopAnchoredFrame extends StatelessWidget {
               child: scoped,
             ),
           );
-    final Widget sized = maxHeight == null
+    final Widget bounded = maxHeight == null
         ? panel
         : ConstrainedBox(
             constraints: BoxConstraints(maxHeight: available * maxHeight!),
             child: panel,
           );
+    final Widget sized = presentation.panelBuilder?.call(bounded) ?? bounded;
     final Animation<double>? animation = ModalRoute.of(context)?.animation;
     return CustomSingleChildLayout(
       delegate: FluxerDesktopAnchoredLayoutDelegate(

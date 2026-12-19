@@ -85,11 +85,12 @@ class _AvatarDecorationState extends ConsumerState<AvatarDecoration> {
 }
 
 /// Draws the nameplate of a person behind a row.
-class NameplateBackground extends ConsumerWidget {
+class NameplateBackground extends ConsumerStatefulWidget {
   const NameplateBackground({
     required this.userId,
     required this.child,
     this.borderRadius = BorderRadius.zero,
+    this.alwaysMoving = false,
     super.key,
   });
 
@@ -97,51 +98,87 @@ class NameplateBackground extends ConsumerWidget {
   final Widget child;
   final BorderRadius borderRadius;
 
+  /// Many moving pictures at once cost a lot, so rows in lists wait for the
+  /// pointer.
+  final bool alwaysMoving;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<NameplateBackground> createState() =>
+      _NameplateBackgroundState();
+}
+
+class _NameplateBackgroundState extends ConsumerState<NameplateBackground> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
     final CosmeticItem? item = watchWornItem(
       context,
       ref,
-      userId,
+      widget.userId,
       WearableKind.nameplate,
     );
     if (item == null) {
-      return child;
+      return widget.child;
     }
-    return Stack(
+    final Widget plate = Stack(
       fit: StackFit.passthrough,
       children: <Widget>[
         Positioned.fill(
           child: IgnorePointer(
             child: ClipRRect(
-              borderRadius: borderRadius,
-              child: NameplateImage(item: item),
+              borderRadius: widget.borderRadius,
+              child: NameplateImage(
+                item: item,
+                moving: widget.alwaysMoving || _hovered,
+              ),
             ),
           ),
         ),
-        child,
+        widget.child,
       ],
     );
+    return widget.alwaysMoving
+        ? plate
+        : MouseRegion(
+            opaque: false,
+            onEnter: (_) => setState(() => _hovered = true),
+            onExit: (_) => setState(() => _hovered = false),
+            child: plate,
+          );
   }
 }
 
-/// Most nameplates are videos with transparency, which the video player can't
-/// show. Their still picture is used instead.
-class NameplateImage extends StatelessWidget {
-  const NameplateImage({required this.item, super.key});
+/// The still picture shows until the moving one has loaded, and stays if the
+/// server has none.
+class NameplateImage extends ConsumerWidget {
+  const NameplateImage({required this.item, this.moving = false, super.key});
 
   final CosmeticItem item;
+  final bool moving;
 
   @override
-  Widget build(BuildContext context) {
-    final String? asset = item.still ?? (item.isVideo ? null : item.asset);
-    return asset == null
+  Widget build(BuildContext context, WidgetRef ref) {
+    const BoxFit fit = BoxFit.cover;
+    const AlignmentGeometry alignment = AlignmentDirectional.centerEnd;
+    final String? stillAsset = item.still;
+    final Widget still = stillAsset == null
         ? const SizedBox.shrink()
-        : CosmeticImage(
-            asset,
-            fit: BoxFit.cover,
-            alignment: AlignmentDirectional.centerEnd,
-          );
+        : CosmeticImage(stillAsset, fit: fit, alignment: alignment);
+    if (stillAsset != null &&
+        (!moving || MediaQuery.disableAnimationsOf(context))) {
+      return still;
+    }
+    return Image(
+      image: cosmeticImageProvider(ref, item.asset),
+      fit: fit,
+      alignment: alignment,
+      excludeFromSemantics: true,
+      frameBuilder:
+          (BuildContext context, Widget child, int? frame, bool synchronous) =>
+              frame == null && !synchronous ? still : child,
+      errorBuilder: (_, _, _) => still,
+    );
   }
 }
 
@@ -308,6 +345,43 @@ class ProfileFrame extends ConsumerWidget {
     );
   }
 }
+
+/// Leaves room for what a frame draws outside a card that is [cardWidth] wide.
+class ProfileFrameMargin extends ConsumerWidget {
+  const ProfileFrameMargin({
+    required this.userId,
+    required this.cardWidth,
+    required this.child,
+    super.key,
+  });
+
+  final String? userId;
+  final double cardWidth;
+  final Widget child;
+
+  static const EdgeInsets _units = EdgeInsets.fromLTRB(
+    _kFrameOverhang,
+    260,
+    _kFrameOverhang,
+    150,
+  );
+
+  /// The room for a card of width 1.
+  static final EdgeInsets perWidth = _units / _kFrameCardWidth;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bool framed = watchHasFrame(context, ref, userId);
+    return Padding(
+      padding: framed ? perWidth * cardWidth : EdgeInsets.zero,
+      child: child,
+    );
+  }
+}
+
+bool watchHasFrame(BuildContext context, WidgetRef ref, String? userId) =>
+    watchWornItem(context, ref, userId, WearableKind.frame)?.frame.isNotEmpty ??
+    false;
 
 class _FrameSide extends ConsumerWidget {
   const _FrameSide({required this.side, required this.parts});

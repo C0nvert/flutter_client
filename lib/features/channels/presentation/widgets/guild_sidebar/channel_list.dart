@@ -515,6 +515,10 @@ class _GuildSidebarChannelListState
     final int membersOffset = pageRows.isEmpty ? 0 : pageRows.length + 1;
     final bool desktopPointer = usesDesktopPointerUi(context);
     final Size viewport = MediaQuery.sizeOf(context);
+    final double bannerAspectRatio = _watchGuildBannerAspectRatio(
+      ref,
+      widget.guild,
+    );
     final Widget channelListView = LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final Widget scrollView = CustomScrollView(
@@ -534,6 +538,7 @@ class _GuildSidebarChannelListState
                 onContextMenu: widget.onHeaderContextMenu,
                 bannerWidth: constraints.maxWidth,
                 viewportHeight: viewport.height,
+                bannerAspectRatio: bannerAspectRatio,
                 minimumShrinkOffset: _pendingScroll.value ?? 0,
               ),
             ),

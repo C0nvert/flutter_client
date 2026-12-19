@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/cosmetics/presentation/cosmetic_visuals.dart';
 import 'package:fluxer_app/features/profile/presentation/user_profile_modal.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/popout_card.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/popout_frame.dart';
@@ -29,12 +30,17 @@ class FluxerUserProfileSheet {
       return FluxerBottomSheet.show<void>(
         context,
         useRootNavigator: true,
-        desktop: const FluxerDesktopPresentation(
+        desktop: FluxerDesktopPresentation(
           surface: FluxerDesktopSurface.popout,
           width: kUserProfilePopoutWidth,
           placement: FluxerDesktopPlacement.rightStart,
           showPanelBorder: false,
           borderRadius: 6,
+          panelBuilder: (Widget panel) => ProfileFrameMargin(
+            userId: isWebhook ? null : userId,
+            cardWidth: kUserProfilePopoutWidth,
+            child: panel,
+          ),
         ),
         builder: (BuildContext sheetContext, VoidCallback close) =>
             UserProfilePopoutCard(

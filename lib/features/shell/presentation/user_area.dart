@@ -200,14 +200,19 @@ class _UserAreaState extends ConsumerState<UserArea> {
   }
 }
 
-class _DesktopUserArea extends StatelessWidget {
+class _DesktopUserArea extends ConsumerWidget {
   const _DesktopUserArea({required this.voicePanel, required this.controls});
 
   final Widget? voicePanel;
   final Widget controls;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String userId = ref.watch(
+      userSettingsViewModelProvider.select(
+        (UserSettingsViewState state) => state.userId,
+      ),
+    );
     final colors = context.colors;
     final layout = context.layout;
     final double avatarLead = math.max(
@@ -245,23 +250,27 @@ class _DesktopUserArea extends StatelessWidget {
                       color: colors.floatingSurfaceRingColorStrong,
                     ),
                   ],
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: kUserAreaDesktopBoxHeight,
-                    ),
-                    child: Padding(
-                      padding: EdgeInsetsDirectional.fromSTEB(
-                        avatarLead,
-                        0,
-                        kUserAreaDesktopInnerInset,
-                        0,
+                  NameplateBackground(
+                    userId: userId,
+                    alwaysMoving: true,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: kUserAreaDesktopBoxHeight,
                       ),
-                      child: Row(
-                        children: <Widget>[
-                          const Expanded(child: _DesktopUserIdentityButton()),
-                          SizedBox(width: layout.s3 + layout.s3),
-                          controls,
-                        ],
+                      child: Padding(
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                          avatarLead,
+                          0,
+                          kUserAreaDesktopInnerInset,
+                          0,
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            const Expanded(child: _DesktopUserIdentityButton()),
+                            SizedBox(width: layout.s3 + layout.s3),
+                            controls,
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -390,22 +399,18 @@ class _DesktopUserIdentityButtonState
                 top: -layout.s1,
                 right: -layout.s1,
                 bottom: -layout.s1,
-                child: NameplateBackground(
-                  userId: userId,
-                  borderRadius: hoverRadius,
-                  child: AnimatedContainer(
-                    duration: context.motion.panel,
-                    curve: Curves.ease,
-                    decoration: BoxDecoration(
-                      color: rolled
-                          ? fluxerCssColorMix(
-                              colors.textPrimary,
-                              Colors.transparent,
-                              0.03,
-                            )
-                          : Colors.transparent,
-                      borderRadius: hoverRadius,
-                    ),
+                child: AnimatedContainer(
+                  duration: context.motion.panel,
+                  curve: Curves.ease,
+                  decoration: BoxDecoration(
+                    color: rolled
+                        ? fluxerCssColorMix(
+                            colors.textPrimary,
+                            Colors.transparent,
+                            0.03,
+                          )
+                        : Colors.transparent,
+                    borderRadius: hoverRadius,
                   ),
                 ),
               ),

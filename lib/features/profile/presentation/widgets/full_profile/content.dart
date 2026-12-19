@@ -155,6 +155,7 @@ class _UserProfileModalContentState
         : UserProfileModalTab.overview;
     final UserPartialResponse? user = data.user;
     return UserProfileModalFrame(
+      userId: data.userId,
       accentColor: data.accentColor,
       bannerUrl: data.bannerUrl,
       onBannerSecondaryTap: (Offset position) => unawaited(

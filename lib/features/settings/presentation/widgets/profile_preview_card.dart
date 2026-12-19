@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
@@ -9,6 +10,10 @@ import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_markdown.dart';
+import 'package:fluxer_app/features/cosmetics/domain/cosmetics.dart';
+import 'package:fluxer_app/features/cosmetics/presentation/cosmetic_image.dart';
+import 'package:fluxer_app/features/cosmetics/presentation/cosmetic_visuals.dart';
+import 'package:fluxer_app/features/cosmetics/presentation/nameplate_preview_row.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/timezone_section.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_badges.dart';
 import 'package:fluxer_app/features/profile/providers/own_badges_provider.dart';
@@ -28,6 +33,7 @@ import 'package:fluxer_app/shared/utils/user_tag.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
 
+const double kProfilePreviewWidth = 300;
 const double _kBannerHeight = 100;
 const double _kAvatarSize = 80;
 const double _kAvatarBorderWidth = 4;
@@ -153,24 +159,16 @@ class _ProfilePreviewCardState extends ConsumerState<ProfilePreviewCard> {
 
     final bool fillWidth = isMobileLayout(context);
 
-    return Column(
-      crossAxisAlignment: fillWidth
-          ? CrossAxisAlignment.stretch
-          : CrossAxisAlignment.center,
-      children: [
-        Text(
-          l10n.profilePreviewLabel,
-          style: textStyles.label.copyWith(color: colors.textSecondary),
-        ),
-        SizedBox(height: layout.s4),
-        ConstrainedBox(
-          constraints: fillWidth
-              ? const BoxConstraints()
-              : const BoxConstraints(maxWidth: 300),
-          child: Container(
+    final Widget card = ProfileFrame(
+      userId: s.userId,
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          Container(
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: colors.backgroundPrimary,
+              gradient: watchProfileGradient(context, ref, s.userId),
               borderRadius: layout.radiusMd,
             ),
             foregroundDecoration: BoxDecoration(
@@ -186,8 +184,88 @@ class _ProfilePreviewCardState extends ConsumerState<ProfilePreviewCard> {
               l10n,
             ),
           ),
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: layout.radiusMd,
+              child: ProfileEffect(userId: s.userId),
+            ),
+          ),
+        ],
+      ),
+    );
+    final bool framed = watchHasFrame(context, ref, s.userId);
+    final bool hasNameplate =
+        watchWornItem(context, ref, s.userId, WearableKind.nameplate) != null;
+
+    return Column(
+      crossAxisAlignment: fillWidth
+          ? CrossAxisAlignment.stretch
+          : CrossAxisAlignment.center,
+      children: [
+        Text(
+          l10n.profilePreviewLabel,
+          style: textStyles.label.copyWith(color: colors.textSecondary),
+        ),
+        SizedBox(height: layout.s4),
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final double room = framed
+                ? 1 + ProfileFrameMargin.perWidth.horizontal
+                : 1;
+            final double available = constraints.maxWidth / room;
+            final double width = fillWidth
+                ? available
+                : math.min(kProfilePreviewWidth, available);
+            return Column(
+              children: [
+                ProfileFrameMargin(
+                  userId: s.userId,
+                  cardWidth: width,
+                  child: SizedBox(width: width, child: card),
+                ),
+                if (hasNameplate) ...[
+                  SizedBox(height: layout.s4),
+                  SizedBox(
+                    width: width,
+                    child: NameplatePreviewRow(
+                      userId: s.userId,
+                      name: _effectiveDisplayName(),
+                      avatar: _buildAvatar(s, 32),
+                    ),
+                  ),
+                ],
+              ],
+            );
+          },
         ),
       ],
+    );
+  }
+
+  Widget _buildAvatar(UserSettingsViewState s, double size) {
+    final Uint8List? avatarBytes = _avatarBytes();
+    if (!s.previewAvatarCleared && avatarBytes != null) {
+      return AvatarDecoration(
+        userId: s.userId,
+        size: size,
+        child: ClipOval(
+          child: Image.memory(
+            avatarBytes,
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+          ),
+        ),
+      );
+    }
+    return FluxerAvatar.user(
+      imageUrl: s.previewAvatarCleared ? null : s.previewAvatarUrl,
+      fallbackText: _effectiveDisplayName(),
+      avatarColor: s.avatarColor,
+      userId: s.userId,
+      size: size,
+      showStatus: false,
     );
   }
 
@@ -338,11 +416,6 @@ class _ProfilePreviewCardState extends ConsumerState<ProfilePreviewCard> {
       bannerContent = ColoredBox(color: accentColor);
     }
 
-    final avatarBytes = _avatarBytes();
-    final hasAvatar =
-        !s.previewAvatarCleared &&
-        (avatarBytes != null || s.previewAvatarUrl != null);
-
     return SizedBox(
       height: headerH,
       child: Stack(
@@ -363,26 +436,7 @@ class _ProfilePreviewCardState extends ConsumerState<ProfilePreviewCard> {
                 color: colors.backgroundPrimary,
               ),
               padding: const EdgeInsets.all(_kAvatarBorderWidth),
-              child: hasAvatar && avatarBytes != null
-                  ? ClipOval(
-                      child: Image.memory(
-                        avatarBytes,
-                        width: _kAvatarSize,
-                        height: _kAvatarSize,
-                        fit: BoxFit.cover,
-                        gaplessPlayback: true,
-                      ),
-                    )
-                  : FluxerAvatar.user(
-                      imageUrl: s.previewAvatarCleared
-                          ? null
-                          : s.previewAvatarUrl,
-                      fallbackText: _effectiveDisplayName(),
-                      avatarColor: s.avatarColor,
-                      userId: s.userId,
-                      size: _kAvatarSize,
-                      showStatus: false,
-                    ),
+              child: _buildAvatar(s, _kAvatarSize),
             ),
           ),
         ],
@@ -401,14 +455,13 @@ class _ProfilePreviewCardState extends ConsumerState<ProfilePreviewCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        CosmeticName(
           _effectiveDisplayName(),
+          userId: s.userId,
           style: textStyles.heading.copyWith(
             color: colors.textPrimary,
             fontWeight: FontWeight.w500,
           ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 2),
         Text(

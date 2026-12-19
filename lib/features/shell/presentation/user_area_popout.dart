@@ -7,6 +7,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/auth/presentation/sheets/account_switcher_sheet.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_markdown.dart';
+import 'package:fluxer_app/features/cosmetics/presentation/cosmetic_visuals.dart';
 import 'package:fluxer_app/features/profile/domain/custom_status_utils.dart';
 import 'package:fluxer_app/features/profile/domain/presence_status_labels.dart';
 import 'package:fluxer_app/features/profile/presentation/sheets/custom_status_sheet.dart';
@@ -20,6 +21,7 @@ import 'package:fluxer_app/features/profile/providers/own_badges_provider.dart';
 import 'package:fluxer_app/features/profile/providers/user_presence_provider.dart';
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
+import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
@@ -44,7 +46,7 @@ part 'widgets/user_area_popout_card.dart';
 class UserAreaPopout {
   UserAreaPopout._();
 
-  static Future<void> _showDesktop(BuildContext context) {
+  static Future<void> _showDesktop(BuildContext context, String userId) {
     return FluxerBottomSheet.show<void>(
       context,
       useRootNavigator: true,
@@ -55,6 +57,11 @@ class UserAreaPopout {
         anchorContext: context,
         showPanelBorder: false,
         borderRadius: 6,
+        panelBuilder: (Widget panel) => ProfileFrameMargin(
+          userId: userId,
+          cardWidth: kUserProfilePopoutWidth,
+          child: panel,
+        ),
       ),
       builder: (BuildContext sheetContext, VoidCallback close) =>
           _DesktopUserAreaCard(onClose: close),
@@ -65,7 +72,10 @@ class UserAreaPopout {
     unawaited(ref.read(accountManagerProvider.notifier).loadAccounts());
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     if (usesDesktopPointerUi(context)) {
-      return _showDesktop(context);
+      return _showDesktop(
+        context,
+        ref.read(userSettingsViewModelProvider).userId,
+      );
     }
     return FluxerBottomSheet.show<void>(
       context,
